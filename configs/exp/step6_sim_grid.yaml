@@ -1,0 +1,124 @@
+# Step 6, batch 1 (reviewer point 2): simulator-only cost grid, random actions, no learning, one process per config.
+#   Ant N in {32, 64, 1024, 4096, 16384} x k in {1, 4, 8, 16, 24, 32}; Cartpole same N x k in {1, 2, 4, 8, 16}.
+#   Per config: 3 x (20 warm-up env.step() + 200 timed steps, cuda.synchronize before/after each).
+#   -> results/<gpu>/step6_crossover_seeds/sim_grid/sim_cost_grid.csv (+ meta/<task>_n<N>_k<k>.json, raw samples)
+# First job: the whole tree must equal the freeze commit 35c1257e apart from the step-6 configs, this script and the
+# protocol change log; otherwise the session stops before anything is timed.
+# Run together with step6_seeds.yaml and step6_ppo_n1024.yaml in ONE session on an EPYC 9684X RTX 4090 host.
+name: step6_sim_grid
+timeout_min: 10
+stop_session_on_fail: true
+jobs:
+- name: guard_code_35c1257e
+  cmd: bash -c "git diff --quiet 35c1257e HEAD -- . ':!configs/exp/step6_*.yaml' ':!scripts/bench_sim_grid.py' ':!docs/protocol.md' && echo code identical to 35c1257e"
+  timeout_min: 2
+- name: sim_ant_n32_k1
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 32 --substep-mult 1
+- name: sim_ant_n32_k4
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 32 --substep-mult 4
+- name: sim_ant_n32_k8
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 32 --substep-mult 8
+- name: sim_ant_n32_k16
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 32 --substep-mult 16
+- name: sim_ant_n32_k24
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 32 --substep-mult 24
+- name: sim_ant_n32_k32
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 32 --substep-mult 32
+- name: sim_ant_n64_k1
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 64 --substep-mult 1
+- name: sim_ant_n64_k4
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 64 --substep-mult 4
+- name: sim_ant_n64_k8
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 64 --substep-mult 8
+- name: sim_ant_n64_k16
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 64 --substep-mult 16
+- name: sim_ant_n64_k24
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 64 --substep-mult 24
+- name: sim_ant_n64_k32
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 64 --substep-mult 32
+- name: sim_ant_n1024_k1
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 1024 --substep-mult 1
+- name: sim_ant_n1024_k4
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 1024 --substep-mult 4
+- name: sim_ant_n1024_k8
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 1024 --substep-mult 8
+- name: sim_ant_n1024_k16
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 1024 --substep-mult 16
+- name: sim_ant_n1024_k24
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 1024 --substep-mult 24
+- name: sim_ant_n1024_k32
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 1024 --substep-mult 32
+- name: sim_ant_n4096_k1
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 4096 --substep-mult 1
+- name: sim_ant_n4096_k4
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 4096 --substep-mult 4
+- name: sim_ant_n4096_k8
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 4096 --substep-mult 8
+- name: sim_ant_n4096_k16
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 4096 --substep-mult 16
+- name: sim_ant_n4096_k24
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 4096 --substep-mult 24
+- name: sim_ant_n4096_k32
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 4096 --substep-mult 32
+- name: sim_ant_n16384_k1
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 16384 --substep-mult 1
+- name: sim_ant_n16384_k4
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 16384 --substep-mult 4
+- name: sim_ant_n16384_k8
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 16384 --substep-mult 8
+- name: sim_ant_n16384_k16
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 16384 --substep-mult 16
+- name: sim_ant_n16384_k24
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 16384 --substep-mult 24
+- name: sim_ant_n16384_k32
+  cmd: python scripts/bench_sim_grid.py --task ant --num-envs 16384 --substep-mult 32
+- name: sim_cartpole_n32_k1
+  cmd: python scripts/bench_sim_grid.py --task cartpole --num-envs 32 --substep-mult 1
+- name: sim_cartpole_n32_k2
+  cmd: python scripts/bench_sim_grid.py --task cartpole --num-envs 32 --substep-mult 2
+- name: sim_cartpole_n32_k4
+  cmd: python scripts/bench_sim_grid.py --task cartpole --num-envs 32 --substep-mult 4
+- name: sim_cartpole_n32_k8
+  cmd: python scripts/bench_sim_grid.py --task cartpole --num-envs 32 --substep-mult 8
+- name: sim_cartpole_n32_k16
+  cmd: python scripts/bench_sim_grid.py --task cartpole --num-envs 32 --substep-mult 16
+- name: sim_cartpole_n64_k1
+  cmd: python scripts/bench_sim_grid.py --task cartpole --num-envs 64 --substep-mult 1
+- name: sim_cartpole_n64_k2
+  cmd: python scripts/bench_sim_grid.py --task cartpole --num-envs 64 --substep-mult 2
+- name: sim_cartpole_n64_k4
+  cmd: python scripts/bench_sim_grid.py --task cartpole --num-envs 64 --substep-mult 4
+- name: sim_cartpole_n64_k8
+  cmd: python scripts/bench_sim_grid.py --task cartpole --num-envs 64 --substep-mult 8
+- name: sim_cartpole_n64_k16
+  cmd: python scripts/bench_sim_grid.py --task cartpole --num-envs 64 --substep-mult 16
+- name: sim_cartpole_n1024_k1
+  cmd: python scripts/bench_sim_grid.py --task cartpole --num-envs 1024 --substep-mult 1
+- name: sim_cartpole_n1024_k2
+  cmd: python scripts/bench_sim_grid.py --task cartpole --num-envs 1024 --substep-mult 2
+- name: sim_cartpole_n1024_k4
+  cmd: python scripts/bench_sim_grid.py --task cartpole --num-envs 1024 --substep-mult 4
+- name: sim_cartpole_n1024_k8
+  cmd: python scripts/bench_sim_grid.py --task cartpole --num-envs 1024 --substep-mult 8
+- name: sim_cartpole_n1024_k16
+  cmd: python scripts/bench_sim_grid.py --task cartpole --num-envs 1024 --substep-mult 16
+- name: sim_cartpole_n4096_k1
+  cmd: python scripts/bench_sim_grid.py --task cartpole --num-envs 4096 --substep-mult 1
+- name: sim_cartpole_n4096_k2
+  cmd: python scripts/bench_sim_grid.py --task cartpole --num-envs 4096 --substep-mult 2
+- name: sim_cartpole_n4096_k4
+  cmd: python scripts/bench_sim_grid.py --task cartpole --num-envs 4096 --substep-mult 4
+- name: sim_cartpole_n4096_k8
+  cmd: python scripts/bench_sim_grid.py --task cartpole --num-envs 4096 --substep-mult 8
+- name: sim_cartpole_n4096_k16
+  cmd: python scripts/bench_sim_grid.py --task cartpole --num-envs 4096 --substep-mult 16
+- name: sim_cartpole_n16384_k1
+  cmd: python scripts/bench_sim_grid.py --task cartpole --num-envs 16384 --substep-mult 1
+- name: sim_cartpole_n16384_k2
+  cmd: python scripts/bench_sim_grid.py --task cartpole --num-envs 16384 --substep-mult 2
+- name: sim_cartpole_n16384_k4
+  cmd: python scripts/bench_sim_grid.py --task cartpole --num-envs 16384 --substep-mult 4
+- name: sim_cartpole_n16384_k8
+  cmd: python scripts/bench_sim_grid.py --task cartpole --num-envs 16384 --substep-mult 8
+- name: sim_cartpole_n16384_k16
+  cmd: python scripts/bench_sim_grid.py --task cartpole --num-envs 16384 --substep-mult 16
