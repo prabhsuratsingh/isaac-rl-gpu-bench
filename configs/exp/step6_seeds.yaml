@@ -1,0 +1,126 @@
+# Step 6, batch 2 (reviewer point 3): extra seeds around the Ant crossover, frozen code (35c1257e), same settings as
+# step5_crossover_ant_fixed (tuned fast MBPO N = 32; default PPO N = 4096, agent_overrides {}; 1200 s; stop at tau).
+#   MBPO fast: k16 s3-9, k24 s0-9, k32 s3-9 (-> 10 seeds per k with step5 s0-2)       24 runs
+#   PPO N=4096: k16 s3-4, k24 s0-4, k32 s3-4 (-> 5 seeds per k)                          9 runs
+# k = 24 is NOT on the pre-registered grid: added after review to resolve the crossover location (protocol v0.9.5).
+# check_costs at k = 24 first: the reward-invariance check every new value of the substep knob needs.
+name: step6_seeds
+timeout_min: 35
+jobs:
+- name: check_costs_ant_k24
+  cmd: python scripts/check_costs.py --task ant --substep-mult 24
+  timeout_min: 10
+- name: mbpo_fast_k16_ant
+  matrix:
+    algo:
+    - mbpo_naive
+    task:
+    - ant
+    seed:
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+  overrides:
+    run.exp: step6_crossover_seeds
+    tuned: true
+    run.stop_at_tau: true
+    algo.impl: fast
+    task.sim_substep_mult: 16
+    algo.max_wall_s: 1200
+    algo.total_env_steps: 100000000
+- name: mbpo_fast_k24_ant
+  matrix:
+    algo:
+    - mbpo_naive
+    task:
+    - ant
+    seed:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+  overrides:
+    run.exp: step6_crossover_seeds
+    tuned: true
+    run.stop_at_tau: true
+    algo.impl: fast
+    task.sim_substep_mult: 24
+    algo.max_wall_s: 1200
+    algo.total_env_steps: 100000000
+- name: mbpo_fast_k32_ant
+  matrix:
+    algo:
+    - mbpo_naive
+    task:
+    - ant
+    seed:
+    - 3
+    - 4
+    - 5
+    - 6
+    - 7
+    - 8
+    - 9
+  overrides:
+    run.exp: step6_crossover_seeds
+    tuned: true
+    run.stop_at_tau: true
+    algo.impl: fast
+    task.sim_substep_mult: 32
+    algo.max_wall_s: 1200
+    algo.total_env_steps: 100000000
+- name: ppo_n4096_k16_ant
+  matrix:
+    algo:
+    - ppo
+    task:
+    - ant
+    seed:
+    - 3
+    - 4
+  overrides:
+    run.exp: step6_crossover_seeds
+    task.sim_substep_mult: 16
+    run.stop_at_tau: true
+    algo.max_wall_s: 1200
+- name: ppo_n4096_k24_ant
+  matrix:
+    algo:
+    - ppo
+    task:
+    - ant
+    seed:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+  overrides:
+    run.exp: step6_crossover_seeds
+    task.sim_substep_mult: 24
+    run.stop_at_tau: true
+    algo.max_wall_s: 1200
+- name: ppo_n4096_k32_ant
+  matrix:
+    algo:
+    - ppo
+    task:
+    - ant
+    seed:
+    - 3
+    - 4
+  overrides:
+    run.exp: step6_crossover_seeds
+    task.sim_substep_mult: 32
+    run.stop_at_tau: true
+    algo.max_wall_s: 1200
