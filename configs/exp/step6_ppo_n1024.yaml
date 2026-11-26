@@ -1,0 +1,54 @@
+# Step 6, batch 3 (reviewer point 4A): is N = 4096 the strongest default PPO in the crossover regime?
+# At k = 1, N = 1024 reached tau faster on Ant (259 s vs 295 s). Default PPO, N = 1024, k in {16, 24, 32}, seeds 0-2.
+# If N = 1024 beats N = 4096 at high k it becomes the PPO baseline under the "best PPO" rule: extend it to 5 seeds.
+name: step6_ppo_n1024
+timeout_min: 35
+jobs:
+- name: ppo_n1024_k16_ant
+  matrix:
+    algo:
+    - ppo
+    task:
+    - ant
+    seed:
+    - 0
+    - 1
+    - 2
+  overrides:
+    run.exp: step6_crossover_seeds
+    task.sim_substep_mult: 16
+    run.stop_at_tau: true
+    algo.max_wall_s: 1200
+    algo.num_envs: 1024
+- name: ppo_n1024_k24_ant
+  matrix:
+    algo:
+    - ppo
+    task:
+    - ant
+    seed:
+    - 0
+    - 1
+    - 2
+  overrides:
+    run.exp: step6_crossover_seeds
+    task.sim_substep_mult: 24
+    run.stop_at_tau: true
+    algo.max_wall_s: 1200
+    algo.num_envs: 1024
+- name: ppo_n1024_k32_ant
+  matrix:
+    algo:
+    - ppo
+    task:
+    - ant
+    seed:
+    - 0
+    - 1
+    - 2
+  overrides:
+    run.exp: step6_crossover_seeds
+    task.sim_substep_mult: 32
+    run.stop_at_tau: true
+    algo.max_wall_s: 1200
+    algo.num_envs: 1024

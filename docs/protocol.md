@@ -139,6 +139,14 @@ bash scripts/profile.sh <name> algo=<a> task=<t> seed=0 profile.start=<i0> profi
 ## 9. Change log
 
 - v0.1: initial protocol (step 1).
+- v0.9.5 (2026-11-26), step 6 (post-review), recorded before any step-6 run:
+  - **k = 24 added to the Ant grid** (now k in {1, 4, 8, 16, 24, 32}). **Not pre-registered:** added after review to resolve the crossover location (the 0.3 τ crossing k\* ≈ 18 falls inside the 16-32 gap).
+  - **Code:** algorithm and env code identical to 35c1257e (v0.9.2 fix). Step 6 adds only configs and `scripts/bench_sim_grid.py`, a stand-alone timing script. Batch 1 opens with a `git diff --quiet 35c1257e` guard that stops the session if anything under src/, the configs or the requirements differs.
+  - **Same settings as `step5_crossover_ant_fixed`:** tuned fast MBPO (N = 32) and default PPO (`agent_overrides: {}`), 1200 s wall cap, stop at τ, one EPYC 9684X RTX 4090 host for all three batches. Results go to `step6_crossover_seeds`.
+  - **Batch 1 (`step6_sim_grid`, reviewer point 2):** simulator-only cost. Random actions, one process per (task, N, k), N in {32, 64, 1024, 4096, 16384}. Ant k in {1, 4, 8, 16, 24, 32}, Cartpole k in {1, 2, 4, 8, 16}. Each config does 3 × (20 warm-up env.step() calls + 200 timed calls, each wrapped in cuda.synchronize). The script reports the median and p90 ms per call.
+  - **Batch 2 (`step6_seeds`, reviewer point 3):** more seeds at k in {16, 24, 32}, giving fast MBPO 10 seeds per k and PPO N = 4096 5 seeds per k. PPO gets fewer seeds because its spread at k = 32 is small (697-718 s). `check_costs --substep-mult 24` runs first as the reward-invariance check.
+  - **Batch 3 (`step6_ppo_n1024`, reviewer point 4A):** default PPO at N = 1024, k in {16, 24, 32}, 3 seeds. N = 1024 beat N = 4096 at k = 1 (259 s vs 295 s).
+    - **Rule fixed in advance:** if N = 1024 is faster than N = 4096 at high k, it becomes the PPO baseline under the "best PPO" rule and is extended to 5 seeds, and the crossover is recomputed against it. Otherwise N = 4096 is reported as the fastest PPO in the crossover regime.
 - v0.9.2 (2026-10-15), bug fix:
   - **Bug:** Isaac Lab's Ant reward computes progress as Δ(−distance to target / `cfg.sim.dt`). The substep knob divides `sim.dt` by k, so the progress term, and with it the task, was multiplied by k. Our Ant cost function scaled the same way through `decimation`.
     - At k ≥ 4, PPO reached τ in about 4,500 vector steps instead of about 25,000.
